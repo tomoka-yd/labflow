@@ -21,7 +21,6 @@ export const baseProcessSchema = z.object({
   id: z.string(),
   name: z.string(),
   status: processStatusSchema,
-  completedAt: z.string().nullable(),
   memo: z.string(),
 });
 
@@ -56,6 +55,7 @@ export const phaseSchema = z.object({
 export const runSchema = z.object({
   id: z.string(),
   name: z.string(),
+  status: processStatusSchema,
   memo: z.string(),
   phases: z.array(phaseSchema),
 });
@@ -115,6 +115,35 @@ export const stepFormSchema = z.object({
   memo: z.string(),
 });
 
+// 共通
+const stepEditBaseSchema = z.object({
+  name: stepNameSchema,
+  memo: z.string(),
+});
+
+// event用
+const eventStepEditSchema = stepEditBaseSchema.extend({
+  type: z.literal("event"),
+  plannedDate: z.string(),
+  actualDate: z.string(),
+});
+
+// period用
+const periodStepEditSchema = stepEditBaseSchema.extend({
+  type: z.literal("period"),
+  plannedStartDate: z.string(),
+  plannedEndDate: z.string(),
+  actualStartDate: z.string(),
+  actualEndDate: z.string(),
+});
+
+// 編集フォーム全体
+export const stepEditFormSchema = z.discriminatedUnion("type", [
+  eventStepEditSchema,
+  periodStepEditSchema,
+]);
+
+
 // タイプ定義
 export type ExperimentStatus = z.infer<typeof experimentStatusSchema>;
 
@@ -148,6 +177,8 @@ export type ExperimentFormValues = z.infer<typeof experimentFormSchema>;
 export type EditFormValues = z.infer<typeof editFormSchema>;
 
 export type StepFormValues = z.infer<typeof stepFormSchema>;
+
+export type StepEditFormValues = z.infer<typeof stepEditFormSchema>;
 
 // 変更申請ボックスに入れられる型
 export type PendingStatusChange = {

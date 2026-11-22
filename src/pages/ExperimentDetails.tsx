@@ -33,6 +33,7 @@ function ExperimentDetail() {
     addRun,
     addPhase,
     addStep,
+    updateStep
   } = useExperiment();
 
   // 選択された実験をURLのIDから取得
@@ -135,6 +136,9 @@ function ExperimentDetail() {
               });
               addStep(experiment.id, selectedRun.id, phaseId, newStep);
             }
+          }}
+          onUpdateStep={(phaseId, updatedStep) => {
+            updateStep(experiment.id, selectedRun.id, phaseId, updatedStep);
           }}
         />
       )}

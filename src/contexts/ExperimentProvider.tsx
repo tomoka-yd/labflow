@@ -161,6 +161,41 @@ export function ExperimentProvider({ children }: Props) {
     );
   }
 
+  // stepを更新する
+  function updateStep(
+    experimentId: string,
+    runId: string,
+    phaseId: string,
+    updatedStep: Step,
+  ) {
+    setExperiments((prev) =>
+      prev.map((experiment) => {
+        return experiment.id === experimentId
+          ? {
+              ...experiment,
+              runs: experiment.runs.map((run) => {
+                return run.id === runId
+                  ? {
+                      ...run,
+                      phases: run.phases.map((phase) =>
+                        phase.id === phaseId
+                          ? {
+                              ...phase,
+                              steps: phase.steps.map((step) =>
+                                step.id === updatedStep.id ? updatedStep : step,
+                              ),
+                            }
+                          : phase,
+                      ),
+                    }
+                  : run;
+              }),
+            }
+          : experiment;
+      }),
+    );
+  }
+
   // 【変更申請受付】
   function requestStatusChange(id: string, status: ExperimentStatus) {
     setPendingStatusChange({ experimentId: id, newStatus: status });
@@ -201,6 +236,7 @@ export function ExperimentProvider({ children }: Props) {
         addRun,
         addPhase,
         addStep,
+        updateStep,
         requestStatusChange,
       }}
     >

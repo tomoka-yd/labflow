@@ -1,6 +1,10 @@
-import type { Run } from "@/types/experiment";
-import { phaseNameSchema, stepNameSchema } from "@/types/experiment";
-import type { StepFormValues } from "@/types/experiment";
+import type { Run, Step } from "@/types/experiment";
+import {
+  phaseNameSchema,
+  stepEditFormSchema,
+  stepNameSchema,
+} from "@/types/experiment";
+import type { StepFormValues, StepEditFormValues } from "@/types/experiment";
 import { useRef, useEffect, useState } from "react";
 
 type RunDetailPanelProps = {
@@ -8,6 +12,7 @@ type RunDetailPanelProps = {
   onClose: () => void;
   onAddPhase: (name: string, memo: string) => void;
   onAddStep: (phaseId: string, stepInput: StepFormValues) => void;
+  onUpdateStep: (phaseId: string, updatedStep: Step) => void;
 };
 
 export function RunDetailPanel({
@@ -15,6 +20,7 @@ export function RunDetailPanel({
   onClose,
   onAddPhase,
   onAddStep,
+  onUpdateStep,
 }: RunDetailPanelProps) {
   const [isAddPhaseFormOpen, setIsAddPhaseFormOpen] = useState(false);
   // 入力値の状態
@@ -24,9 +30,18 @@ export function RunDetailPanel({
   // 実験名がない時のエラー
   const [phaseNameError, setPhaseNameError] = useState<string | null>(null);
   const [stepNameError, setStepNameError] = useState<string | null>(null);
+  const [stepEditNameError, setStepEditNameError] = useState<string | null>(
+    null,
+  );
 
-  // 選んだPhaseの情報
-  const [selectedPhaseId, setSelectedPhaseId] = useState<string | null>(null);
+  // 選んだPhase
+  const [addingPhaseId, setAddingPhaseId] = useState<string | null>(null);
+
+  // Step編集時のPhaseID
+  const [editingPhaseId, setEditingPhaseId] = useState<string | null>(null);
+
+  // Step編集時のStepID
+  const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
 
   const runDetailPanelRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -41,7 +56,7 @@ export function RunDetailPanel({
     };
   }, []);
 
-  // step編集初期値
+  // step初期値
   const initialStepForm: StepFormValues = {
     name: "",
     type: "event",
@@ -51,14 +66,49 @@ export function RunDetailPanel({
     memo: "",
   };
 
-  // step編集
+  // step作成
   const [stepForm, setStepForm] = useState<StepFormValues>(initialStepForm);
 
-  function handleAddCancel() {
+  // 編集するPhase
+  const selectedPhase = run.phases.find((phase) => phase.id === editingPhaseId);
+  // 編集するStep
+  const selectedStep = selectedPhase?.steps.find(
+    (step) => step.id === selectedStepId,
+  );
+
+  // Step編集画面初期値（選択中のStep情報）
+  const stepCurrentValues: StepEditFormValues = {
+    name: "",
+    type: "event",
+    memo: "",
+    plannedDate: "",
+    actualDate: "",
+  };
+
+  // Step編集フォームState
+  const [stepEditForm, setStepEditForm] =
+    useState<StepEditFormValues>(stepCurrentValues);
+
+  // イベントハンドラー（キャンセルボタン）
+  function handleAddPhaseCancel() {
     setIsAddPhaseFormOpen(false);
     setPhaseNameError(null);
   }
 
+  function handleCancelStep() {
+    setStepForm(initialStepForm);
+    setStepNameError(null);
+    setAddingPhaseId(null);
+  }
+
+  function handleCancelEditStep() {
+    setStepEditForm(stepCurrentValues);
+    setStepEditNameError(null);
+    setSelectedStepId(null);
+    setEditingPhaseId(null);
+  }
+
+  // イベントハンドラー（編集・保存ボタン）
   function handleAddPhase() {
     const result = phaseNameSchema.safeParse(phaseName);
     if (!result.success) {
@@ -74,12 +124,6 @@ export function RunDetailPanel({
     setIsAddPhaseFormOpen(false);
   }
 
-  function handleCancelStep() {
-    setStepForm(initialStepForm);
-    setStepNameError(null);
-    setSelectedPhaseId(null);
-  }
-
   function handleAddStep() {
     const result = stepNameSchema.safeParse(stepForm.name);
     if (!result.success) {
@@ -87,15 +131,84 @@ export function RunDetailPanel({
       return;
     }
 
-    if (!selectedPhaseId) return;
+    if (!addingPhaseId) return;
 
-    onAddStep(selectedPhaseId, stepForm);
+    onAddStep(addingPhaseId, stepForm);
     setStepNameError(null);
     // 入力内容を初期化
     setStepForm(initialStepForm);
     // 選択中のPhaseを解除してフォームを閉じる
-    setSelectedPhaseId(null);
+    setAddingPhaseId(null);
   }
+
+  function handleEditStep(phaseId: string, step: Step) {
+    setEditingPhaseId(phaseId);
+    setSelectedStepId(step.id);
+    if (step.type === "event") {
+      setStepEditForm({
+        name: step.name,
+        type: "event",
+        memo: step.memo,
+        plannedDate: step?.plannedDate ?? "",
+        actualDate: step?.actualDate ?? "",
+      });
+    } else {
+      setStepEditForm({
+        name: step.name,
+        type: "period",
+        memo: step.memo,
+        plannedStartDate: step?.plannedStartDate ?? "",
+        plannedEndDate: step?.plannedEndDate ?? "",
+        actualStartDate: step?.actualStartDate ?? "",
+        actualEndDate: step?.actualEndDate ?? "",
+      });
+    }
+  }
+
+  function handleUpdateStep() {
+    const result = stepNameSchema.safeParse(stepEditForm.name);
+    if (!result.success) {
+      setStepEditNameError(result.error.issues[0]?.message ?? null);
+      return;
+    }
+
+    if (!editingPhaseId || !selectedStep) return;
+
+    // 型が一致しなければ処理を終了
+    if (selectedStep.type !== stepEditForm.type) return;
+
+    if (selectedStep.type === "event" && stepEditForm.type === "event") {
+      const updatedStep = {
+        ...selectedStep,
+        name: stepEditForm.name,
+        memo: stepEditForm.memo,
+        plannedDate: stepEditForm.plannedDate || null,
+        actualDate: stepEditForm.actualDate || null,
+      };
+      onUpdateStep(editingPhaseId, updatedStep);
+    } else if (
+      selectedStep.type === "period" &&
+      stepEditForm.type === "period"
+    ) {
+      const updatedStep = {
+        ...selectedStep,
+        name: stepEditForm.name,
+        memo: stepEditForm.memo,
+        plannedStartDate: stepEditForm.plannedStartDate || null,
+        plannedEndDate: stepEditForm.plannedEndDate || null,
+        actualStartDate: stepEditForm.actualStartDate || null,
+        actualEndDate: stepEditForm.actualEndDate || null,
+      };
+      onUpdateStep(editingPhaseId, updatedStep);
+    }
+
+    setStepEditNameError(null);
+    setStepEditForm(stepCurrentValues);
+    setSelectedStepId(null);
+    setEditingPhaseId(null);
+  }
+
+  if (!run.phases) return null;
 
   return (
     <div>
@@ -127,7 +240,7 @@ export function RunDetailPanel({
                   <p>メモ：{phase.memo || "未入力"}</p>
                   <button
                     type="button"
-                    onClick={() => setSelectedPhaseId(phase.id)}
+                    onClick={() => setAddingPhaseId(phase.id)}
                   >
                     Stepを追加する
                   </button>
@@ -155,7 +268,151 @@ export function RunDetailPanel({
                             <p>終了日：{step.actualEndDate || "未入力"}</p>
                           </div>
                         )}
-                        <p>完了日：{step.completedAt || "未入力"}</p>
+                        <button
+                          type="button"
+                          onClick={() => handleEditStep(phase.id, step)}
+                        >
+                          Stepを編集する
+                        </button>
+                        {step.id === selectedStepId && (
+                          <div>
+                            <h3>Step編集</h3>
+                            <label htmlFor="step-edit-name">Step名:</label>
+                            <input
+                              type="text"
+                              name="step-edit-name"
+                              id="step-edit-name"
+                              value={stepEditForm.name}
+                              onChange={(e) =>
+                                setStepEditForm((prev) => ({
+                                  ...prev,
+                                  name: e.target.value,
+                                }))
+                              }
+                            />
+                            {stepEditNameError && (
+                              <p role="alert">{stepEditNameError}</p>
+                            )}
+                            <label htmlFor="step-edit-memo">メモ：</label>
+                            <textarea
+                              name="step-edit-memo"
+                              id="step-edit-memo"
+                              value={stepEditForm.memo}
+                              onChange={(e) =>
+                                setStepEditForm((prev) => ({
+                                  ...prev,
+                                  memo: e.target.value,
+                                }))
+                              }
+                            ></textarea>
+                            {stepEditForm.type === "event" ? (
+                              <div>
+                                <label htmlFor="step-edit-event-planned-date">
+                                  予定日：
+                                </label>
+                                <input
+                                  type="date"
+                                  name="step-edit-event-planned-date"
+                                  id="step-edit-event-planned-date"
+                                  value={stepEditForm.plannedDate}
+                                  onChange={(e) =>
+                                    setStepEditForm((prev) => ({
+                                      ...prev,
+                                      plannedDate: e.target.value,
+                                    }))
+                                  }
+                                />
+                                <label htmlFor="step-edit-event-actual-date">
+                                  実施日：
+                                </label>
+                                <input
+                                  type="date"
+                                  name="step-edit-event-actual-date"
+                                  id="step-edit-event-actual-date"
+                                  value={stepEditForm.actualDate}
+                                  onChange={(e) =>
+                                    setStepEditForm((prev) => ({
+                                      ...prev,
+                                      actualDate: e.target.value,
+                                    }))
+                                  }
+                                />
+                              </div>
+                            ) : (
+                              <div>
+                                <label htmlFor="step-edit-period-planned-start-date">
+                                  開始予定日：
+                                </label>
+                                <input
+                                  type="date"
+                                  name="step-edit-period-planned-start-date"
+                                  id="step-edit-period-planned-start-date"
+                                  value={stepEditForm.plannedStartDate}
+                                  onChange={(e) =>
+                                    setStepEditForm((prev) => ({
+                                      ...prev,
+                                      plannedStartDate: e.target.value,
+                                    }))
+                                  }
+                                />
+                                <label htmlFor="step-edit-period-planned-end-date">
+                                  終了予定日：
+                                </label>
+                                <input
+                                  type="date"
+                                  name="step-edit-period-planned-end-date"
+                                  id="step-edit-period-planned-end-date"
+                                  value={stepEditForm.plannedEndDate}
+                                  onChange={(e) =>
+                                    setStepEditForm((prev) => ({
+                                      ...prev,
+                                      plannedEndDate: e.target.value,
+                                    }))
+                                  }
+                                />
+                                <label htmlFor="step-edit-period-actual-start-date">
+                                  開始日：
+                                </label>
+                                <input
+                                  type="date"
+                                  name="step-edit-period-actual-start-date"
+                                  id="step-edit-period-actual-start-date"
+                                  value={stepEditForm.actualStartDate}
+                                  onChange={(e) =>
+                                    setStepEditForm((prev) => ({
+                                      ...prev,
+                                      actualStartDate: e.target.value,
+                                    }))
+                                  }
+                                />
+                                <label htmlFor="step-edit-period-actual-end-date">
+                                  終了日：
+                                </label>
+                                <input
+                                  type="date"
+                                  name="step-edit-period-actual-end-date"
+                                  id="step-edit-period-actual-end-date"
+                                  value={stepEditForm.actualEndDate}
+                                  onChange={(e) =>
+                                    setStepEditForm((prev) => ({
+                                      ...prev,
+                                      actualEndDate: e.target.value,
+                                    }))
+                                  }
+                                />
+                              </div>
+                            )}
+                            <button
+                              type="button"
+                              onClick={handleCancelEditStep}
+                            >
+                              キャンセル
+                            </button>
+                            <button type="button" onClick={handleUpdateStep}>
+                              保存する
+                            </button>
+                          </div>
+                        )}
                       </div>
                     ))
                   )}
@@ -163,10 +420,9 @@ export function RunDetailPanel({
               ))
             )}
           </div>
-          {selectedPhaseId && (
+          {addingPhaseId && (
             <div>
               <h3>Step追加フォーム</h3>
-              <p>選択中のPhase ID：{selectedPhaseId}</p>
               <div className="flex flex-col">
                 <label htmlFor="step-name">Step名:</label>
                 <input
@@ -302,7 +558,7 @@ export function RunDetailPanel({
               <button
                 type="button"
                 className="cancel-button"
-                onClick={handleAddCancel}
+                onClick={handleAddPhaseCancel}
               >
                 キャンセル
               </button>

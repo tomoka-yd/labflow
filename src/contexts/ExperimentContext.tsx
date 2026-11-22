@@ -16,6 +16,7 @@ export type ExperimentContextValue = {
   addRun: (id: string, run: Run) => void;
   addPhase:(experimentId: string, runId: string, phase: Phase) => void;
   addStep: (experimentId: string, runId: string, phaseId: string, step: Step) => void;
+  updateStep: (experimentId: string, runId: string, phaseId: string, updatedStep: Step) => void;
   requestStatusChange: (id: string, status: ExperimentStatus) => void;
 };
 
