@@ -1,4 +1,3 @@
-import { statusLabels } from "@/constants/experiment";
 import type { Run, Step } from "@/types/experiment";
 import { phaseNameSchema, stepNameSchema } from "@/types/experiment";
 import type { StepFormValues, StepEditFormValues } from "@/types/experiment";
