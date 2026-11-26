@@ -1,9 +1,6 @@
+import { statusLabels } from "@/constants/experiment";
 import type { Run, Step } from "@/types/experiment";
-import {
-  phaseNameSchema,
-  stepEditFormSchema,
-  stepNameSchema,
-} from "@/types/experiment";
+import { phaseNameSchema, stepNameSchema } from "@/types/experiment";
 import type { StepFormValues, StepEditFormValues } from "@/types/experiment";
 import { useRef, useEffect, useState } from "react";
 
@@ -34,7 +31,7 @@ export function RunDetailPanel({
     null,
   );
 
-  // 選んだPhase
+  // 追加するPhaseID
   const [addingPhaseId, setAddingPhaseId] = useState<string | null>(null);
 
   // Step編集時のPhaseID
@@ -42,19 +39,6 @@ export function RunDetailPanel({
 
   // Step編集時のStepID
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
-
-  const runDetailPanelRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = runDetailPanelRef.current;
-    // ↓ <dialog>を参照できなかったら処理を終了
-    if (!dialog) return;
-    // ↓ モーダルとして開く
-    dialog.showModal();
-    // ↓ クリーンアップ時（アンマウント時）に閉じる
-    return () => {
-      dialog.close();
-    };
-  }, []);
 
   // step初期値
   const initialStepForm: StepFormValues = {
@@ -89,7 +73,70 @@ export function RunDetailPanel({
   const [stepEditForm, setStepEditForm] =
     useState<StepEditFormValues>(stepCurrentValues);
 
+  // ===================================
+  // Ref
+  // ===================================
+  // dialogを参照する
+  const runDetailPanelRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = runDetailPanelRef.current;
+    // ↓ <dialog>を参照できなかったら処理を終了
+    if (!dialog) return;
+    // ↓ モーダルとして開く
+    dialog.showModal();
+    // ↓ クリーンアップ時（アンマウント時）に閉じる
+    return () => {
+      dialog.close();
+    };
+  }, []);
+
+  // Phase追加前のID一覧を参照
+  const beforePhaseIdsRef = useRef<Set<string>>(new Set());
+
+  // 新しく追加されたPhaseがあるか
+  const isAddingPhaseRef = useRef(false);
+
+  // Phase入力欄のRef
+  const phaseNameInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (isAddPhaseFormOpen) {
+      phaseNameInputRef.current?.focus();
+    }
+  }, [isAddPhaseFormOpen]);
+
+  // Step追加ボタンをphase.idとボタンのセットで参照
+  const addStepButtonRef = useRef<Map<string, HTMLButtonElement>>(new Map());
+  useEffect(() => {
+    if (!isAddingPhaseRef.current) return;
+    // 追加前のID一覧を取得
+    const beforePhaseIds = beforePhaseIdsRef.current;
+    // 追加前には存在しなかったPhaseを探す
+    const newPhase = run.phases.find((phase) => !beforePhaseIds.has(phase.id));
+    // 新しいPhaseが見つからなければ終了
+    if (!newPhase) return;
+    // Step追加ボタンにフォーカス
+    addStepButtonRef.current.get(newPhase.id)?.focus();
+
+    isAddingPhaseRef.current = false;
+  }, [run.phases]);
+
+  // Step追加フォームを開いたときにStep名にフォーカス
+  const stepNameInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!addingPhaseId) return;
+    stepNameInputRef.current?.focus();
+  }, [addingPhaseId]);
+
+  // Step編集フォームを開いたときにStep名にフォーカス
+  const editStepNameInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!selectedStepId) return;
+    editStepNameInputRef.current?.focus();
+  }, [selectedStepId]);
+
+  // ===================================
   // イベントハンドラー（キャンセルボタン）
+  // ===================================
   function handleAddPhaseCancel() {
     setIsAddPhaseFormOpen(false);
     setPhaseNameError(null);
@@ -108,7 +155,9 @@ export function RunDetailPanel({
     setEditingPhaseId(null);
   }
 
+  // ===================================
   // イベントハンドラー（編集・保存ボタン）
+  // ===================================
   function handleAddPhase() {
     const result = phaseNameSchema.safeParse(phaseName);
     if (!result.success) {
@@ -116,8 +165,14 @@ export function RunDetailPanel({
       return;
     }
 
+    // Phase追加前のID一覧を保存
+    beforePhaseIdsRef.current = new Set(run.phases.map((phase) => phase.id));
+    isAddingPhaseRef.current = true;
+
+    // Phase追加
     onAddPhase(phaseName.trim(), phaseMemo.trim());
 
+    // 初期化
     setPhaseName("");
     setPhaseMemo("");
     setPhaseNameError(null);
@@ -172,8 +227,8 @@ export function RunDetailPanel({
       return;
     }
 
+    // 編集対象が見つからなければ処理を終了
     if (!editingPhaseId || !selectedStep) return;
-
     // 型が一致しなければ処理を終了
     if (selectedStep.type !== stepEditForm.type) return;
 
@@ -208,8 +263,44 @@ export function RunDetailPanel({
     setEditingPhaseId(null);
   }
 
+  const handleToggleStepStatus = (phaseId: string, step: Step) => {
+    // 自動入力時の日付
+    const today = () => {
+      const d = new Date();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${d.getFullYear()}-${month}-${day}`;
+    };
+    // 現在のStatusで次の状態を決める(planned と completed の切り替え)
+    const nextStatus = step.status === "planned" ? "completed" : "planned";
+
+    if (step.type === "event") {
+      const updatedStepStatus: Extract<Step, { type: "event" }> = {
+        ...step,
+        status: nextStatus,
+        actualDate:
+          nextStatus === "completed"
+            ? step.actualDate || today()
+            : step.actualDate,
+      };
+      onUpdateStep(phaseId, updatedStepStatus);
+    } else if (step.type === "period") {
+      const updatedStepStatus: Extract<Step, { type: "period" }> = {
+        ...step,
+        status: nextStatus,
+        actualEndDate:
+          nextStatus === "completed"
+            ? step.actualEndDate || today()
+            : step.actualEndDate,
+      };
+      onUpdateStep(phaseId, updatedStepStatus);
+    }
+  };
+
+  // Phase存在確認
   if (!run.phases) return null;
 
+  // 表示
   return (
     <div>
       <dialog
@@ -221,9 +312,6 @@ export function RunDetailPanel({
             <h3>{run.name}</h3>
             <p>{run.memo}</p>
           </div>
-          <button type="button" onClick={onClose}>
-            閉じる
-          </button>
           <div className="w-full flex items-start justify-between">
             <p>Phase一覧</p>
             <button type="button" onClick={() => setIsAddPhaseFormOpen(true)}>
@@ -231,6 +319,7 @@ export function RunDetailPanel({
             </button>
           </div>
           <div>
+            {/* Phase一覧 */}
             {run.phases.length === 0 ? (
               <p>Phaseはまだありません</p>
             ) : (
@@ -240,10 +329,18 @@ export function RunDetailPanel({
                   <p>メモ：{phase.memo || "未入力"}</p>
                   <button
                     type="button"
+                    ref={(element) => {
+                      if (element) {
+                        addStepButtonRef.current.set(phase.id, element);
+                      } else {
+                        addStepButtonRef.current.delete(phase.id);
+                      }
+                    }}
                     onClick={() => setAddingPhaseId(phase.id)}
                   >
                     Stepを追加する
                   </button>
+                  {/* Step一覧 */}
                   {phase.steps.length === 0 ? (
                     <p>Stepはまだありません</p>
                   ) : (
@@ -274,11 +371,20 @@ export function RunDetailPanel({
                         >
                           Stepを編集する
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStepStatus(phase.id, step)}
+                        >
+                          {step.status === "planned"
+                            ? "完了にする"
+                            : "完了を取り消す"}
+                        </button>
                         {step.id === selectedStepId && (
                           <div>
                             <h3>Step編集</h3>
                             <label htmlFor="step-edit-name">Step名:</label>
                             <input
+                              ref={editStepNameInputRef}
                               type="text"
                               name="step-edit-name"
                               id="step-edit-name"
@@ -420,12 +526,55 @@ export function RunDetailPanel({
               ))
             )}
           </div>
+          {/* Phase追加フォーム */}
+          {isAddPhaseFormOpen && (
+            <div>
+              <label htmlFor="phase-name">Phase名:</label>
+              <input
+                ref={phaseNameInputRef}
+                type="text"
+                name="phase-name"
+                id="phase-name"
+                value={phaseName}
+                onChange={(e) => {
+                  setPhaseName(e.target.value);
+                }}
+              />
+              {phaseNameError && <p role="alert">{phaseNameError}</p>}
+              <label htmlFor="phase-memo">メモ:</label>
+              <textarea
+                name="phase-memo"
+                id="phase-memo"
+                value={phaseMemo}
+                onChange={(e) => {
+                  setPhaseMemo(e.target.value);
+                }}
+              />
+
+              <button
+                type="button"
+                className="cancel-button"
+                onClick={handleAddPhaseCancel}
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                className="create-button"
+                onClick={handleAddPhase}
+              >
+                追加する
+              </button>
+            </div>
+          )}
+          {/* Step追加フォーム */}
           {addingPhaseId && (
             <div>
               <h3>Step追加フォーム</h3>
               <div className="flex flex-col">
                 <label htmlFor="step-name">Step名:</label>
                 <input
+                  ref={stepNameInputRef}
                   type="text"
                   name="step-name"
                   id="step-name"
@@ -532,46 +681,10 @@ export function RunDetailPanel({
               </button>
             </div>
           )}
-          {isAddPhaseFormOpen && (
-            <div>
-              <label htmlFor="phase-name">Phase名:</label>
-              <input
-                type="text"
-                name="phase-name"
-                id="phase-name"
-                value={phaseName}
-                onChange={(e) => {
-                  setPhaseName(e.target.value);
-                }}
-              />
-              {phaseNameError && <p role="alert">{phaseNameError}</p>}
-              <label htmlFor="phase-memo">メモ:</label>
-              <textarea
-                name="phase-memo"
-                id="phase-memo"
-                value={phaseMemo}
-                onChange={(e) => {
-                  setPhaseMemo(e.target.value);
-                }}
-              />
-
-              <button
-                type="button"
-                className="cancel-button"
-                onClick={handleAddPhaseCancel}
-              >
-                キャンセル
-              </button>
-              <button
-                type="button"
-                className="create-button"
-                onClick={handleAddPhase}
-              >
-                追加する
-              </button>
-            </div>
-          )}
         </div>
+        <button type="button" onClick={onClose}>
+          閉じる
+        </button>
       </dialog>
     </div>
   );
