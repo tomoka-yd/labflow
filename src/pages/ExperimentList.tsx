@@ -2,6 +2,7 @@ import { statusLabels } from "@/constants/experiment";
 import type { ExperimentStatus } from "../types/experiment";
 import { isExperimentStatus } from "../types/experiment";
 import { useExperiment } from "@/hooks/useExperiment";
+import { Outlet } from "react-router";
 
 function ExperimentList() {
   // Contextから共有データを取得
@@ -60,7 +61,6 @@ function ExperimentList() {
       <button type="button" onClick={openExperimentCreate}>
         ＋ 新規実験登録
       </button>
-
       {filteredExperiments.length === 0 ? (
         <p>該当する実験はありません。</p>
       ) : (
@@ -97,6 +97,7 @@ function ExperimentList() {
           ))}
         </ul>
       )}
+      <Outlet />
     </div>
   );
 }

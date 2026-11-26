@@ -15,9 +15,14 @@ const routes = [
         element: <AppLayout />,
         children: [
           { index: true, element: <Dashboard /> },
-          { path: "experiments", element: <ExperimentList /> },
+          {
+            path: "experiments",
+            element: <ExperimentList />,
+            children: [
+              { path: ":id", element: <ExperimentDetail /> },
+            ],
+          },
           { path: "experiments/create", element: <ExperimentCreate /> },
-          { path: "experiments/:id", element: <ExperimentDetail /> },
         ],
       },
     ],
