@@ -2,17 +2,17 @@
 
 研究室向け実験管理アプリの要件、設計理由、実装経緯と学習の記録。開発を再開するときは引き継ぎ、仕様を確認するときは要件と決定ログ、面接準備にはケーススタディから読む。
 
-| ファイル | 用途 |
-| --- | --- |
-| [01_requirements.md](01_requirements.md) | 業務要件・MVP・画面・データ・権限 |
-| [02_decision-log.md](02_decision-log.md) | 変更前後、選択理由、状態 |
-| [03_mission-log.md](03_mission-log.md) | 実践課題、Missionと小課題の索引 |
+| ファイル                                               | 用途                                    |
+| ------------------------------------------------------ | --------------------------------------- |
+| [01_requirements.md](01_requirements.md)               | 業務要件・MVP・画面・データ・権限       |
+| [02_decision-log.md](02_decision-log.md)               | 変更前後、選択理由、状態                |
+| [03_mission-log.md](03_mission-log.md)                 | 実践課題、Missionと小課題の索引         |
 | [04_technical-knowledge.md](04_technical-knowledge.md) | 技術ごとの役割、選定理由、LabFlowの応用 |
-| [05_backlog.md](05_backlog.md) | 残作業、依存関係、MVPと後続 |
-| [06_tech-stack.md](06_tech-stack.md) | 現行構成、導入状態、将来候補 |
-| [07_learning-log.md](07_learning-log.md) | ユーザーの試行とAI支援、復習ポイント |
-| [08_case-study.md](08_case-study.md) | ポートフォリオ・面接の材料 |
-| [09_handoff.md](09_handoff.md) | 次のChatGPT・Codexでの再開手順 |
+| [05_backlog.md](05_backlog.md)                         | 残作業、依存関係、MVPと後続             |
+| [06_tech-stack.md](06_tech-stack.md)                   | 現行構成、導入状態、将来候補            |
+| [07_learning-log.md](07_learning-log.md)               | ユーザーの試行とAI支援、復習ポイント    |
+| [08_case-study.md](08_case-study.md)                   | ポートフォリオ・面接の材料              |
+| [09_handoff.md](09_handoff.md)                         | 次のChatGPT・Codexでの再開手順          |
 
 ## 整理対象と根拠
 
