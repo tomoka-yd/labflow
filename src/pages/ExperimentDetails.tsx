@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useParams, useNavigate } from "react-router";
 import { z } from "zod";
 import { editFormSchema, isExperimentStatus } from "../types/experiment";
 import type { Experiment, EditFormValues } from "../types/experiment";
@@ -28,18 +28,44 @@ function ExperimentDetail() {
   // Contextから共有データを取得
   const {
     experiments,
-    openExperimentList,
     updateExperiment,
     addRun,
     addPhase,
     addStep,
-    updateStep
+    updateStep,
   } = useExperiment();
 
   // 選択された実験をURLのIDから取得
   const { id } = useParams();
   // 選択された実験の情報
   const experiment = experiments.find((experiment) => experiment.id === id);
+
+  // 詳細パネルのRef
+  const panelDialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = panelDialogRef.current;
+    if (!dialog) return;
+
+    dialog.showModal();
+
+    return () => {
+      dialog.close();
+    };
+  }, []);
+
+  // 現在の位置情報を取得
+  const location = useLocation();
+
+  // 画面遷移用関数の呼び込み
+  const navigate = useNavigate();
+
+  function handleCloseDetail() {
+    if (location.state?.fromList) {
+      navigate(-1);
+    } else {
+      navigate("/experiments", { replace: true });
+    }
+  }
 
   // 編集モードか閲覧モードか (false：閲覧モード true：編集モード)
   const [isEditing, setIsEditing] = useState(false);
@@ -74,8 +100,15 @@ function ExperimentDetail() {
   const selectedRun = experiment.runs.find((run) => run.id === selectedRunId);
 
   return (
-    <div>
-      <button type="button" onClick={openExperimentList}>
+    <dialog
+      ref={panelDialogRef}
+      className="panel-dialog fixed inset-y-0 right-0 left-auto m-0 w-full max-w-lg h-dvh bg-surface z-50 shadow-xl overflow-y-auto backdrop:bg-black/40"
+      onCancel={(e) => {
+        e.preventDefault();
+        handleCloseDetail();
+      }}
+    >
+      <button type="button" onClick={handleCloseDetail}>
         ← 実験一覧へ戻る
       </button>
 
@@ -101,7 +134,9 @@ function ExperimentDetail() {
             className="flex "
             type="button"
             key={run.id}
-            onClick={() => setSelectedRunId(run.id)}
+            onClick={() => {
+              setSelectedRunId((prev) => (prev === run.id ? null : run.id)) 
+            }}
           >
             {run.name}
           </button>
@@ -272,7 +307,7 @@ function ExperimentDetail() {
           編集する
         </button>
       )}
-    </div>
+    </dialog>
   );
 }
 

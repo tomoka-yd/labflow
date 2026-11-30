@@ -18,9 +18,7 @@ const routes = [
           {
             path: "experiments",
             element: <ExperimentList />,
-            children: [
-              { path: ":id", element: <ExperimentDetail /> },
-            ],
+            children: [{ path: ":id", element: <ExperimentDetail /> }],
           },
           { path: "experiments/create", element: <ExperimentCreate /> },
         ],

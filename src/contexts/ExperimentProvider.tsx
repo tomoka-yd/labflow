@@ -49,7 +49,9 @@ export function ExperimentProvider({ children }: Props) {
 
   // 【選択した実験の詳細画面を開く】
   function openExperimentDetail(id: string) {
-    navigate(`/experiments/${id}`);
+    navigate(`/experiments/${id}`, {
+      state: { fromList: true },
+    });
   }
 
   // 【新規登録画面を開く】

@@ -5,7 +5,7 @@ export const initialExperiments: Experiment[] = [
   {
     id: "exp-001",
     name: "細胞培養条件の検討",
-    description:"",
+    description: "",
     deletedAt: null,
     status: "inProgress",
     experimenterId: null,
@@ -22,7 +22,7 @@ export const initialExperiments: Experiment[] = [
   {
     id: "exp-002",
     name: "化合物スクリーニング",
-    description:"",
+    description: "",
     deletedAt: null,
     status: "paused",
     experimenterId: null,
@@ -39,7 +39,7 @@ export const initialExperiments: Experiment[] = [
   {
     id: "exp-003",
     name: "タンパク質発現解析",
-    description:"",
+    description: "",
     deletedAt: null,
     status: "completed",
     experimenterId: null,
@@ -56,7 +56,7 @@ export const initialExperiments: Experiment[] = [
   {
     id: "exp-004",
     name: "サンプル調製",
-    description:"",
+    description: "",
     deletedAt: null,
     status: "planned",
     experimenterId: null,

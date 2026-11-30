@@ -143,7 +143,6 @@ export const stepEditFormSchema = z.discriminatedUnion("type", [
   periodStepEditSchema,
 ]);
 
-
 // タイプ定義
 export type ExperimentStatus = z.infer<typeof experimentStatusSchema>;
 

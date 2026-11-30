@@ -26,7 +26,6 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-
   // HTMLの<dialog>要素を参照
   const dialogRef = useRef<HTMLDialogElement>(null);
 
