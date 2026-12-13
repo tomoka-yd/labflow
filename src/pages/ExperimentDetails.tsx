@@ -10,6 +10,7 @@ import { createPhase } from "@/utils/createPhase";
 import RunCreateDialog from "@/components/RunCreateDialog";
 import { RunDetailPanel } from "@/components/RunDetailPanel";
 import { createStep } from "@/utils/createStep";
+import { RunAccordion } from "@/components/RunAccordion";
 
 // 実験データから編集フォームの初期値を作る
 function createEditForm(experiment: Experiment): EditFormValues {
@@ -130,16 +131,14 @@ function ExperimentDetail() {
         <p>Runがまだありません</p>
       ) : (
         experiment.runs.map((run) => (
-          <button
-            className="flex "
-            type="button"
+          <RunAccordion
             key={run.id}
-            onClick={() => {
-              setSelectedRunId((prev) => (prev === run.id ? null : run.id)) 
+            run={run}
+            isOpen={selectedRunId === run.id}
+            onToggle={() => {
+              setSelectedRunId((prev) => (prev === run.id ? null : run.id));
             }}
-          >
-            {run.name}
-          </button>
+          ></RunAccordion>
         ))
       )}
 

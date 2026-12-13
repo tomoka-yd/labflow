@@ -303,7 +303,7 @@ export function RunDetailPanel({
   return (
     <div id="accordion-0-content" className="accordion_content">
       <div className="accordion_inner flex flex-col items-start justify-between gap-8">
-        <p>{run.memo}</p>
+        {/* <p>{run.memo}</p> */}
         <div className="w-full flex items-start justify-between">
           <p>Phase一覧</p>
           <button type="button" onClick={() => setIsAddPhaseFormOpen(true)}>
