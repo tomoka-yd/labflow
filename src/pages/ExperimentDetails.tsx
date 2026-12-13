@@ -8,8 +8,8 @@ import { useExperiment } from "@/hooks/useExperiment";
 import { createRun } from "@/utils/createRun";
 import { createPhase } from "@/utils/createPhase";
 import RunCreateDialog from "@/components/RunCreateDialog";
-import { RunDetailPanel } from "@/components/RunDetailPanel";
-import { createStep } from "@/utils/createStep";
+// import { RunDetailPanel } from "@/components/RunDetailPanel";
+// import { createStep } from "@/utils/createStep";
 import { RunAccordion } from "@/components/RunAccordion";
 
 // 実験データから編集フォームの初期値を作る
@@ -32,8 +32,8 @@ function ExperimentDetail() {
     updateExperiment,
     addRun,
     addPhase,
-    addStep,
-    updateStep,
+    // addStep,
+    // updateStep,
   } = useExperiment();
 
   // 選択された実験をURLのIDから取得
@@ -98,7 +98,7 @@ function ExperimentDetail() {
   const currentStatusLabel = statusLabels[experiment.status];
 
   // クリックして選択したRun
-  const selectedRun = experiment.runs.find((run) => run.id === selectedRunId);
+  // const selectedRun = experiment.runs.find((run) => run.id === selectedRunId);
 
   return (
     <dialog
@@ -138,11 +138,15 @@ function ExperimentDetail() {
             onToggle={() => {
               setSelectedRunId((prev) => (prev === run.id ? null : run.id));
             }}
+            onAddPhase={(name, memo) => {
+              const newPhase = createPhase(name, memo);
+              addPhase(experiment.id, run.id, newPhase);
+            }}
           ></RunAccordion>
         ))
       )}
 
-      {selectedRun && (
+      {/* {selectedRun && (
         <RunDetailPanel
           run={selectedRun}
           onClose={() => setSelectedRunId(null)}
@@ -175,7 +179,7 @@ function ExperimentDetail() {
             updateStep(experiment.id, selectedRun.id, phaseId, updatedStep);
           }}
         />
-      )}
+      )} */}
 
       {/* Run追加時のモーダル */}
       {isAddRunModalOpen && (
