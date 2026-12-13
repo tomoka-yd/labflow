@@ -39,9 +39,9 @@
 
 ## 2026-12-13 · 開発依存のセキュリティ更新
 
-| 開発依存 | 解決バージョン | 利用経路 |
-| --- | --- | --- |
-| `cross-spawn` | 7.1.2（PR #3） | ESLint |
-| `minimatch` | 11.0.12（PR #2） | ESLint本体、`@eslint/config-array`、`@typescript-eslint/typescript-estree` |
+| 開発依存      | 解決バージョン   | 利用経路                                                                   |
+| ------------- | ---------------- | -------------------------------------------------------------------------- |
+| `cross-spawn` | 7.1.2（PR #3）   | ESLint                                                                     |
+| `minimatch`   | 11.0.12（PR #2） | ESLint本体、`@eslint/config-array`、`@typescript-eslint/typescript-estree` |
 
 両更新を組み合わせた隔離環境で、通常の `npm audit` と本番依存のみの `npm audit --omit=dev` はともに0件だった。[マージと検証の記録](03_mission-log.md#2026-12-13--dependabotのセキュリティ更新)
