@@ -18,7 +18,7 @@
 | ダッシュボードと一覧 | ステータスでデータを集計し、カードから選択済みの一覧へ。UIをStatusCardに分割                                            | ユーザーが遷移と保存を確認した時点がある。2026-11-26のブラウザ動作は未確認                   |
 | 工程管理の試作       | Runの追加・一覧・詳細、Phase/Stepの追加、Step編集。選択IDから対象を検索し、入れ子で対象だけ更新                         | ローカルコミットと会話に実装記録。Step編集コミットは「ほぼ完成」。網羅テストの結果は未確認   |
 | UIの問題解決         | 入力のたびにフォーカスが動く、既存Phaseへ誤フォーカスする問題を切り分けた。依存条件と追加操作のフラグを調べた           | ユーザーが一部の改善を操作確認。Step入力フォーカスは最新作業ツリーにコードがあり、未コミット |
-| AIとの共同作業       | 自分で型・更新・フォームを試作し、ChatGPTは小課題とレビュー、Copilotは補完・修正、MUSE AIは仕様と検証ケースの比較に活用 | AIによるコードと本人の設計・実装・確認の根拠を分けて説明できる                               |
+| AIとの共同作業       | 自分で型・更新・フォームを試作し、ChatGPTは小課題とレビュー、Copilotは補完・修正、Museは仕様と検証ケースの比較に活用 | AIによるコードと本人の設計・実装・確認の根拠を分けて説明できる                               |
 
 [LabFlow-06.md 発言1183（2026-11-03）](../../../../Downloads/LabFlow-export/LabFlow-06.md#msg-a6ba75a2-37c5-47e8-85e7-fa49a6378d11)、[LabFlow-08.md 発言1527（2026-11-11）](../../../../Downloads/LabFlow-export/LabFlow-08.md#msg-c01ce3dc-34d5-466c-b41d-61dfacce347a)、[LabFlow-08.md 発言1599（2026-11-15）](../../../../Downloads/LabFlow-export/LabFlow-08.md#msg-464deaf7-dfdb-41c2-9f88-468ad56e3383)、[LabFlow-09.md 発言1699（2026-11-21）](../../../../Downloads/LabFlow-export/LabFlow-09.md#msg-a7852d38-3dea-4db7-9ff7-bb58541fa94b)、[LabFlow-09.md 発言1733（2026-11-22）](../../../../Downloads/LabFlow-export/LabFlow-09.md#msg-68044360-d02c-4b2d-9bf7-e5f99417fb96)、[LabFlow-09.md 発言1795（2026-11-22）](../../../../Downloads/LabFlow-export/LabFlow-09.md#msg-dfaba544-5af5-400e-b6ed-4abef0d55f0c)、[LabFlow-09.md 発言1799（2026-11-22）](../../../../Downloads/LabFlow-export/LabFlow-09.md#msg-c19626e2-7a93-4123-9a5f-c4b22313b444)、[LabFlow-10.md 発言1811（2026-11-23）](../../../../Downloads/LabFlow-export/LabFlow-10.md#msg-b4877093-d1a8-4cd4-b8a0-9d7ece5608be)、[LabFlow-10.md 発言1823（2026-11-23）](../../../../Downloads/LabFlow-export/LabFlow-10.md#msg-be4cf17b-48d0-4528-bc2c-8be7ff109807)、[LabFlow-10.md 発言1841（2026-11-23）](../../../../Downloads/LabFlow-export/LabFlow-10.md#msg-23970647-a645-4406-8fd4-3f9bcfb094b0)、[LabFlow-10.md 発言1843（2026-11-23）](../../../../Downloads/LabFlow-export/LabFlow-10.md#msg-654074e4-13e2-4dff-947c-0245872d2b2b)、[LabFlow-10.md 発言1859（2026-11-23）](../../../../Downloads/LabFlow-export/LabFlow-10.md#msg-a63d5188-5574-42ac-b0ed-4c2b026ff8f6)、[LabFlow-10.md 発言1861（2026-11-23）](../../../../Downloads/LabFlow-export/LabFlow-10.md#msg-fecc4187-4dbf-4f78-8387-bf9516304289)、[LabFlow-10.md 発言1879（2026-11-24）](../../../../Downloads/LabFlow-export/LabFlow-10.md#msg-7c288631-ad80-4f93-9743-7ec3b529fe5f)
 
@@ -36,7 +36,7 @@
 
 長期の開発チャットに仕様、設計判断の理由、実装履歴が蓄積し、新しいチャットで前提や進捗を引き継ぐことが課題になりました。ChatGPTのデータをエクスポートし、初代CodexでLabFlowの過去チャット2,003メッセージ（本編1,899件、分岐104件）を抽出・保存しました。原文をたどれる形で、要件、設計判断、実装履歴、学習記録、引き継ぎなど10種類のMarkdown資料に体系化しました。
 
-LabFlow専用のChatGPTプロジェクトを設立し、自力実装による技術習得とAIによる実装支援を両立する開発体制を決めました。本人が開発方針と学習方針を提示し、改善案を検討して採用を判断しました。ChatGPTは要求の整理・具体化、設計相談、レビューを担当し、MUSEは文書化、セカンドオピニオン、レビューを担当しました。自力実装時はChatGPTから技術解説やヒントを受け、Codexには合意した範囲でUI実装や検証などを依頼する運用にしました。
+LabFlow専用のChatGPTプロジェクトを設立し、自力実装による技術習得とAIによる実装支援を両立する開発体制を決めました。本人が開発方針と学習方針を提示し、改善案を検討して採用を判断しました。ChatGPTは要求の整理・具体化、設計相談、レビューを担当し、Museは文書化、セカンドオピニオン、レビューを担当しました。自力実装時はChatGPTから技術解説やヒントを受け、Codexには合意した範囲でUI実装や検証などを依頼する運用にしました。
 
 役割分担、変更管理、技術解説、検証、資料参照を含む14章の `AGENTS.md` を策定しました。策定にあたっては複数のAIによるレビューを活用し、実際の開発環境との整合性を確認したうえで改訂を行いました。初代Codexは実環境を調べて改善を提案し、本人が採用した案に沿ってガイドのファイル名、資料の参照先、変更承認と検証のルールを修正しました。改訂後の指示の読み込みは新規Codexチャットで確認しました。
 

@@ -14,6 +14,14 @@
 | [08_case-study.md](08_case-study.md)                   | ポートフォリオ・面接の材料              |
 | [09_handoff.md](09_handoff.md)                         | 次のChatGPT・Codexでの再開手順          |
 
+## 開発と学習の基本方針
+
+**コードを書く量ではなく、身につけた能力で学習成果を評価する。**
+
+2027年1月1日付の決定をMission 20-5aから適用する。プロジェクトオーナー（開発者本人）が要件・仕様と重要な設計を決め、動作を確認して最終承認する。Codex（主実装担当）が合意した機能を実装する。反復作業をAIに委任し、理解を深めたい箇所は本人が選んで実装する。AIが書いたコードも読解と検証の教材にし、2027年はLabFlowの完成・公開と実務への移行を目指す。
+
+[役割と作業ルール](../AGENTS.md) · [決定の経緯](02_decision-log.md) · [ミッションの進め方](03_mission-log.md) · [学習成果の記録](07_learning-log.md) · [次の着手対象](09_handoff.md)
+
 ## 整理対象と根拠
 
 - 元アーカイブは2026-07-02〜11-25（JST）。本編1,899発言と分岐104発言。LabFlow構想が明示されたのは7月6日、設計・実装の主要期間は10月13日〜11月25日。[LabFlow-02.md 発言0349（2026-07-06）](../../../../Downloads/LabFlow-export/LabFlow-02.md#msg-42192f26-dc53-4a67-ae1e-a8c6c8750967)、[LabFlow-02.md 発言0373（2026-10-13）](../../../../Downloads/LabFlow-export/LabFlow-02.md#msg-2a20d104-f5df-4d9a-b017-5dc95a6dc378)、[LabFlow-10.md 発言1894（2026-11-25）](../../../../Downloads/LabFlow-export/LabFlow-10.md#msg-27855c10-2bf3-47d7-9c10-04531e288c6e)、[抽出時の目次](../../../../Downloads/LabFlow-export/LabFlow-README.md)
